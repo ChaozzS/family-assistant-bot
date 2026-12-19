@@ -2,7 +2,7 @@
 # Встановлення: cp deploy/stepbot.service /etc/systemd/system/ && systemctl enable --now stepbot
 
 [Unit]
-Description=StepBot: Telegram-бот і Mini App
+Description=Family Assistant Bot: Telegram-бот і Mini App
 After=network-online.target
 Wants=network-online.target
 

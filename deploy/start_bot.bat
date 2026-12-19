@@ -3,7 +3,7 @@ chcp 65001 >nul
 rem Запуск бота без PyCharm. Вікно: подвійний клік. Без вікна: start_hidden.vbs (пише лог у logs\bot.log).
 rem Лежить у папці deploy, тож переходимо в корінь проєкту.
 cd /d "%~dp0.."
-title StepBot
+title Family Assistant Bot
 rem UTF-8 і без буферизації: інакше українські повідомлення ламають запис у файл
 set PYTHONUTF8=1
 set PYTHONUNBUFFERED=1

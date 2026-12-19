@@ -1,4 +1,4 @@
-' Starts StepBot without a console window. Output goes to logs\bot.log.
+' Starts Family Assistant Bot without a console window. Output goes to logs\bot.log.
 ' Stop: deploy\stop_bot.bat. Watch the log: deploy\show_log.bat.
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set sh = CreateObject("WScript.Shell")
