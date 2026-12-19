@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+*.db
+backups/
+bug_screens/
+logs/
+models/
+.idea/
+shutdown.marker
+weekly_report.marker
+
+# Wi-Fi для ESP32 — лише на платі
+esp32/secrets.py
+
+# Стан оновлень через Telegram (app/deploy.py, deploy/guard.sh)
+.deploy/

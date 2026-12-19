@@ -1,0 +1,10 @@
+aiogram>=3.13
+fastapi
+uvicorn[standard]
+pydantic-settings
+sqlalchemy[asyncio]>=2.0
+aiosqlite
+anthropic
+tzdata
+httpx
+faster-whisper
