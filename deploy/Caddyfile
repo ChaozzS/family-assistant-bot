@@ -1,0 +1,7 @@
+# Caddy сам отримує HTTPS-сертифікат для домену і передає запити боту.
+# Заміни ВАША-НАЗВА на свій піддомен DuckDNS і скопіюй у /etc/caddy/Caddyfile
+
+ВАША-НАЗВА.duckdns.org {
+	encode gzip
+	reverse_proxy 127.0.0.1:8000
+}

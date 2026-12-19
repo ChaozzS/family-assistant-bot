@@ -1,0 +1,19 @@
+# Служба systemd: запускає бота при старті сервера і перезапускає, якщо він впаде.
+# Встановлення: cp deploy/stepbot.service /etc/systemd/system/ && systemctl enable --now stepbot
+
+[Unit]
+Description=StepBot: Telegram-бот і Mini App
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=stepbot
+Group=stepbot
+WorkingDirectory=/opt/stepbot/bot
+ExecStart=/opt/stepbot/bot/.venv/bin/python run.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

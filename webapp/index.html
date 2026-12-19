@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/app.css?v={{v}}">
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="hello">Привіт 👋</h1>
+      <div class="subtitle">Ваш спільний простір</div>
+    </div>
+    <button class="power-pill" id="power-pill" hidden aria-label="Світло і станція"></button>
+  </header>
+
+  <nav class="tabs" id="main-tabs">
+    <button data-tab="cart" class="active">Покупки<span class="badge" id="cart-count"></span></button>
+    <button data-tab="kitchen">Кухня</button>
+    <button data-tab="money">Гроші</button>
+    <button data-tab="items">Записи</button>
+    <button data-tab="bugs" id="bugs-tab-btn" class="bug-tab" hidden aria-label="Баги">🐞<span class="badge" id="bugs-count"></span></button>
+    <button data-tab="admin" id="admin-tab-btn" class="bug-tab" hidden aria-label="Керування ботом">⚙️</button>
+  </nav>
+
+  <!-- Покупки -->
+  <section id="tab-cart">
+    <form class="add" id="add-cart">
+      <input type="text" id="cart-title" placeholder="Що купити?" autocomplete="off">
+      <button type="submit">+</button>
+    </form>
+    <ul id="cart"></ul>
+    <form class="cart-expense" id="cart-expense" hidden>
+      <div class="cart-expense-title">💸 Скільки заплатили за куплене?</div>
+      <div class="money-row">
+        <input type="text" id="ce-amount" inputmode="decimal" placeholder="Сума, ₴" autocomplete="off">
+        <button class="primary" type="submit">Записати</button>
+      </div>
+    </form>
+    <button class="link-btn" id="clear" hidden>Прибрати куплене</button>
+  </section>
+
+  <!-- Кухня: рецепти і склад -->
+  <section id="tab-kitchen" hidden>
+    <div class="seg" id="kitchen-seg">
+      <button data-sub="recipes" class="active">🍳 Рецепти</button>
+      <button data-sub="stock">🏠 Склад</button>
+      <button data-sub="orders">🍽 Замовлення<span class="badge" id="orders-count"></span></button>
+    </div>
+
+  <div id="sub-stock" hidden>
+    <form class="add" id="add-stock">
+      <input type="text" id="stock-title" placeholder="Що є вдома?" autocomplete="off">
+      <button type="submit">+</button>
+    </form>
+    <ul id="stock"></ul>
+  </div>
+
+  <div id="sub-orders" hidden>
+    <ul id="orders"></ul>
+  </div>
+
+  <div id="sub-recipes">
+    <div class="search-row">
+      <input type="search" id="recipe-search" placeholder="🔎 Страва або продукт" autocomplete="off">
+      <button class="chip" id="stock-mode">🏠 З того, що є</button>
+    </div>
+    <div class="chips" id="recipe-cats"></div>
+
+    <div id="ideas-block" hidden>
+      <div class="section-head">
+        <span>Ідеї</span>
+        <button class="link-small" id="ideas-close">Сховати</button>
+      </div>
+      <ul id="ideas"></ul>
+    </div>
+
+    <div class="section-head"><span id="recipes-head">Рецепти</span></div>
+    <ul id="recipes"></ul>
+  </div>
+  </section>
+
+  <!-- Гроші -->
+  <section id="tab-money" hidden>
+    <div class="seg" id="money-scope">
+      <button data-scope="mine" class="active">🔒 Мої</button>
+      <button data-scope="shared">👥 Спільні</button>
+    </div>
+
+    <div class="month-nav">
+      <button id="month-prev" aria-label="Попередній місяць">‹</button>
+      <span id="month-label"></span>
+      <button id="month-next" aria-label="Наступний місяць">›</button>
+    </div>
+
+    <div class="money-cards">
+      <div class="money-card"><span>Надходження</span><b id="m-income" class="pos">0 ₴</b></div>
+      <div class="money-card"><span>Витрати</span><b id="m-expense" class="neg">0 ₴</b></div>
+      <div class="money-card"><span>Баланс</span><b id="m-balance">0 ₴</b></div>
+    </div>
+    <div class="money-compare" id="m-compare"></div>
+
+    <button class="secondary" id="m-toggle-form">＋ Додати операцію</button>
+    <form class="money-form" id="money-form" hidden>
+      <div class="money-form-title" id="m-form-title" hidden>✏️ Редагування операції</div>
+      <div class="seg" id="money-kind">
+        <button type="button" data-kind="expense" class="active">💸 Витрата</button>
+        <button type="button" data-kind="income">💰 Надходження</button>
+      </div>
+      <div class="money-row">
+        <input type="text" id="m-amount" inputmode="decimal" placeholder="Сума, ₴" autocomplete="off">
+        <select id="m-category"></select>
+      </div>
+      <input type="text" id="m-note" placeholder="На що? (необов'язково)" autocomplete="off">
+      <div class="money-row">
+        <input type="date" id="m-date">
+        <label class="check-label"><input type="checkbox" id="m-shared"> 👥 Спільна</label>
+      </div>
+      <label class="check-label" id="m-repeat-label"><input type="checkbox" id="m-repeat"> 🔁 Повторювати щомісяця в цей день</label>
+      <button class="primary" type="submit" id="m-submit">Додати</button>
+      <button class="link-btn" type="button" id="m-cancel-edit" hidden>Скасувати редагування</button>
+    </form>
+
+    <div id="m-cats-block">
+      <div class="section-head">
+        <span>Витрати за категоріями</span>
+        <button class="link-small" id="m-budget-toggle">＋ Ліміт</button>
+      </div>
+      <form class="money-form budget-form" id="budget-form" hidden>
+        <div class="money-row">
+          <select id="b-category"></select>
+          <input type="text" id="b-amount" inputmode="decimal" placeholder="₴ на місяць" autocomplete="off">
+        </div>
+        <button class="primary" type="submit">Зберегти ліміт</button>
+      </form>
+      <ul id="m-cats"></ul>
+    </div>
+
+    <div id="m-purchases-block">
+      <div class="section-head"><span>🧾 Що купували</span></div>
+      <ul id="p-groups"></ul>
+      <div class="search-row">
+        <input type="search" id="p-search" placeholder="🔎 Товар за весь час: молоко, кабаноси…" autocomplete="off">
+      </div>
+      <div class="recipe-note" id="p-note" hidden></div>
+      <ul id="p-list"></ul>
+      <button class="link-btn" id="p-more" hidden></button>
+    </div>
+
+    <div id="m-recurring-block" hidden>
+      <div class="section-head"><span>🔁 Регулярні</span></div>
+      <ul id="m-recurring"></ul>
+    </div>
+
+    <div class="section-head"><span>Операції</span></div>
+    <ul id="m-list"></ul>
+  </section>
+
+  <!-- Баги (тимчасова вкладка) -->
+  <section id="tab-bugs" hidden>
+    <form class="money-form bug-form" id="bug-form">
+      <div class="money-form-title">🐞 Що пішло не так?</div>
+      <textarea id="bug-text" placeholder="Напр.: шукав «тост з авокадо та лососем», бот нічого не знайшов і додав продукти на склад" maxlength="3000"></textarea>
+      <div class="seg" id="bug-severity">
+        <button type="button" data-sev="critical">🔴 Ламає</button>
+        <button type="button" data-sev="major" class="active">🟡 Заважає</button>
+        <button type="button" data-sev="minor">🟢 Дрібниця</button>
+      </div>
+      <div class="ask-tools">
+        <label class="chip" for="bug-photo">📷 Скріншот</label>
+        <input type="file" id="bug-photo" accept="image/*" hidden>
+        <div id="bug-preview" hidden>
+          <img id="bug-img" alt="Скріншот">
+          <button class="del" type="button" id="bug-img-remove" aria-label="Прибрати скріншот">✕</button>
+        </div>
+      </div>
+      <div class="recipe-note" id="bug-context-note">Якщо ти щойно писав боту, остання розмова і дії ШІ прикріпляться самі.</div>
+      <button class="primary" type="submit">Записати баг</button>
+    </form>
+
+    <div class="seg" id="bug-status-seg">
+      <button data-status="open" class="active">Відкриті</button>
+      <button data-status="fixed">Виправлені</button>
+    </div>
+    <button class="secondary" id="bug-copy">📋 Скопіювати список для Claude</button>
+    <ul id="bug-list"></ul>
+  </section>
+
+  <!-- ⚙️ Керування ботом (лише адмін) -->
+  <section id="tab-admin" hidden>
+    <div class="adm-card" id="adm-status">Завантажую…</div>
+    <div class="adm-actions">
+      <button class="secondary" id="adm-check">⬆️ Перевірити оновлення</button>
+      <div class="adm-card" id="adm-update" hidden></div>
+      <button class="secondary" id="adm-restart">🔄 Перезапустити бота</button>
+      <button class="secondary" id="adm-rollback" hidden>↩️ Повернути попередню версію</button>
+      <button class="secondary" id="adm-errors">📋 Останні помилки</button>
+    </div>
+    <pre class="adm-log" id="adm-log" hidden></pre>
+
+    <div class="section-head"><span>❓ Допомога</span></div>
+    <div class="adm-card adm-help">
+      <b>Що можна писати боту</b>
+      <ul>
+        <li>«молоко, хліб» — у покупки; «вдома є 2 авокадо» — на склад</li>
+        <li>«кава 85», «зарплата 30000», «Оля заплатила 300 за таксі» — гроші</li>
+        <li>Фото чека — товари на склад і витрата з усіма товарами й групами</li>
+        <li>«що приготувати?», «рецепт сирників» — кухня</li>
+        <li>Голосові, пересланий допис, посилання — теж можна</li>
+      </ul>
+      <b>Команди (меню біля поля вводу)</b>
+      <ul>
+        <li>/power — світло і заряд станції; /outages — відключення за тиждень</li>
+        <li>/calendar — календар подій; /usage — витрати на ШІ</li>
+        <li>/bug — записати баг (можна відповіддю на повідомлення бота); /bugs — список</li>
+        <li>/deploy — оновити з GitHub; /rollback — повернути попередню версію; /restart — перезапуск</li>
+      </ul>
+      <b>Оновлення</b>
+      <ul>
+        <li>Злий зміни в master на GitHub — за 10 хв прийде сповіщення з кнопкою «Оновити»</li>
+        <li>Перед оновленням бот проганяє тести; якщо нова версія не запуститься — сам поверне стару</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Записи -->
+  <section id="tab-items" hidden>
+    <div class="seg" id="scope">
+      <button data-scope="mine" class="active">🔒 Моє</button>
+      <button data-scope="shared">👥 Спільне</button>
+    </div>
+    <div class="search-row">
+      <input type="search" id="items-search" placeholder="🔎 Пошук по записах" autocomplete="off">
+    </div>
+    <div class="chips" id="type-chips"></div>
+    <button class="secondary" id="calendar-sub" hidden>📅 Підписатися на календар подій</button>
+    <div class="filters">
+      <select id="f-category"><option value="">Усі категорії</option></select>
+      <select id="f-project"><option value="">Усі проєкти</option></select>
+      <button class="chip" id="f-important">⭐</button>
+    </div>
+    <ul id="items"></ul>
+  </section>
+
+  <button id="fab" aria-label="Помічник">✨</button>
+  <div id="sheet-backdrop" hidden></div>
+  <div id="sheet" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Помічник</div>
+    <div class="sheet-sub">Пиши так само, як боту: я сам розкладу все по місцях</div>
+    <div class="sheet-usage" id="ask-usage"></div>
+    <textarea id="ask" placeholder="Напр.: купити молоко і хліб, вдома є яйця, ідея для табору… або встав посилання"></textarea>
+    <div class="ask-tools">
+      <label class="chip" for="ask-photo">📷 Фото або скріншот</label>
+      <input type="file" id="ask-photo" accept="image/*" hidden>
+      <div id="ask-preview" hidden>
+        <img id="ask-img" alt="Вибране зображення">
+        <button class="del" id="ask-img-remove" aria-label="Прибрати фото">✕</button>
+      </div>
+    </div>
+    <div class="chips" id="ask-examples"></div>
+    <button class="primary" id="ask-send">Надіслати</button>
+    <div id="ask-result" hidden>
+      <div id="ask-text"></div>
+      <button class="link-btn" id="ask-undo" hidden>↩️ Скасувати</button>
+      <button class="link-btn" id="ask-bug" hidden>🐞 Відповідь неправильна — записати баг</button>
+    </div>
+  </div>
+
+  <!-- Панель «Приготували»: що закінчилось на складі -->
+  <div id="cook-backdrop" hidden></div>
+  <div id="cook-sheet" class="bottom-sheet" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="cook-title">Приготували</div>
+    <div class="sheet-sub">Познач, що з продуктів закінчилось</div>
+    <ul id="cook-list"></ul>
+    <label class="check-label cook-cart"><input type="checkbox" id="cook-to-cart" checked> Додати закінчене в покупки</label>
+    <button class="primary" id="cook-done">Готово</button>
+  </div>
+
+  <!-- Панель «Світло»: зарядна станція і відключення -->
+  <div id="power-backdrop" hidden></div>
+  <div id="power-sheet" class="bottom-sheet" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="power-title">Світло</div>
+    <div class="sheet-sub" id="power-sub"></div>
+    <div class="power-bar"><div id="power-bar-fill"></div><span id="power-bar-label"></span></div>
+    <div class="money-cards">
+      <div class="money-card"><span>Заряд з мережі</span><b id="power-in">—</b></div>
+      <div class="money-card"><span>Споживання</span><b id="power-out">—</b></div>
+      <div class="money-card"><span id="power-remain-label">Залишок</span><b id="power-remain">—</b></div>
+    </div>
+    <div class="recipe-note" id="power-note"></div>
+    <div class="section-head power-head"><span>Відключення</span></div>
+    <div class="power-summary" id="power-summary"></div>
+    <ul id="power-history"></ul>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="/static/js/core.js?v={{v}}"></script>
+  <script src="/static/js/cart.js?v={{v}}"></script>
+  <script src="/static/js/kitchen.js?v={{v}}"></script>
+  <script src="/static/js/orders.js?v={{v}}"></script>
+  <script src="/static/js/items.js?v={{v}}"></script>
+  <script src="/static/js/money.js?v={{v}}"></script>
+  <script src="/static/js/bugs.js?v={{v}}"></script>
+  <script src="/static/js/assistant.js?v={{v}}"></script>
+  <script src="/static/js/power.js?v={{v}}"></script>
+  <script src="/static/js/admin.js?v={{v}}"></script>
+  <script src="/static/js/main.js?v={{v}}"></script>
+</body>
+</html>
